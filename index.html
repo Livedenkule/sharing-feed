@@ -347,12 +347,12 @@ function nextRating() {
     <fieldset class="rq"><legend>${ACC_Q}</legend>
       ${ACC_OPTS.map((o, k) => `<label class="ropt"><input type="radio" name="acc" value="${k + 1}"> <span>${o}</span></label>`).join("")}
     </fieldset>
-    <button type="button" class="cont" id="rnext" disabled>Next</button></div>`;
-  rt0 = performance.now();
+    <button type="button" class="cont" id="rnext">Next</button></div>`;
+  rt0 = performance.now(); let warned = false;
   sec.querySelectorAll("input[name=acc]").forEach(r => r.addEventListener("change", () => { document.getElementById("rnext").disabled = false; }));
   document.getElementById("rnext").addEventListener("click", () => {
-    const v = sec.querySelector("input[name=acc]:checked"); if (!v) return;
-    st.acc[c] = +v.value; st.accrt[c] = Math.round(performance.now() - rt0);
+    const v = sec.querySelector("input[name=acc]:checked"); if (!v && !warned) { warned = true; sec.querySelector(".rq").insertAdjacentHTML("afterend", '<p class="rwarn" style="color:#b54708;font-size:15px;margin:6px 0 0">You have not answered this question. You can choose an answer, or click Next again to continue without answering.</p>'); return; }
+    st.acc[c] = v ? +v.value : -1; st.accrt[c] = Math.round(performance.now() - rt0);
     nextRating();
   });
   window.scrollTo(0, 0); panel();
