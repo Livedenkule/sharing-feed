@@ -211,7 +211,7 @@ function build(cards) {
   const h = [];
   cards.forEach((x, i) => {
     const nm = nameOf(x.o), col = colourOf(x.o);
-    const cn = { reply: rand(2, 140), share: rand(5, 900), like: rand(20, 4800) };
+    const lk = rand(50, 1500); const cn = { like: lk, share: Math.max(1, Math.round(lk / rand(5, 20))), reply: Math.max(0, Math.round(lk / rand(10, 40))) };
     cn.views = cn.like * rand(18, 60);
     st.order.push(x.c); st.counts[x.c] = cn; st.react[x.c] = { like: 0, share: 0 }; st.dwell[x.c] = 0;
     const cnt = k => S.counts ? `<span class="n">${fmt(cn[k])}</span>` : "";
