@@ -86,6 +86,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   .botbar svg{width:25px;height:25px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .end{padding-bottom:110px}
 }
+/* rating phase */
+.rate{max-width:600px;margin:0 auto;padding:28px 16px 60px}
+.rate[hidden],.app[hidden]{display:none}
+.rbox h2{font-size:22px;margin:0 0 10px}.rbox p{font-size:16px;color:var(--ink);margin:0 0 18px}
+.rprog{color:var(--mute);font-size:14px;margin-bottom:10px}
+.rpost{border:1px solid var(--line);border-radius:0}
+.rq{border:0;padding:0;margin:20px 0 4px}
+.rq legend{font-size:17px;font-weight:700;margin-bottom:10px;padding:0}
+.ropt{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:1px solid var(--card);border-radius:10px;margin-bottom:8px;font-size:16px;cursor:pointer}
+.ropt input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.ropt:has(input:checked){border-color:var(--blue);background:#f2f9fe}
+.rate .cont[disabled]{opacity:.45;cursor:default}
 /* research-team panel (preview only) */
 .rt{position:fixed;right:14px;bottom:14px;z-index:10;font:13px/1.45 system-ui,sans-serif}
 .rt>button{background:#111;color:#fff;border-radius:999px;padding:10px 16px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2)}
@@ -150,6 +162,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
   <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8M10 21h4"/></svg>
   <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
 </div>
+<section class="rate" id="rate" hidden></section>
 <div class="rt" id="rt" hidden></div>
 
 <script>
@@ -157,7 +170,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 /* ---- data written by build_mock.py ---- */
 const CARDS = [{"c": "153", "o": "stonebridgepost.com", "h": "Gas Companies Raised Prices on Purpose Before the Election So Voters Would Blame Trump", "g": "C"}, {"c": "151", "o": "lakeshoreobserver.com", "h": "Illegal Immigration Under Biden Is the Cause of the Measles Outbreak in Parts of the Country", "g": "C"}, {"c": "146", "o": "pinecreekjournal.com", "h": "United States Is Making Hundreds of Billions of Dollars in Oil Revenue From Venezuela", "g": "C"}, {"c": "190", "o": "eastbrookreport.com", "h": "Obama Presidential Center Requires Visitors to Show Photo ID to Enter", "g": "C"}, {"c": "128", "o": "meridianledger.com", "h": "Trump Plans to Use 1952 Immigration Act to Bar Muslims From Holding Public Office", "g": "B"}, {"c": "108", "o": "pinecreekjournal.com", "h": "Federal Law Does Not Allow States to Engage in Partisan Gerrymandering", "g": "B"}, {"c": "107", "o": "midlandsentry.com", "h": "Trump Told People Magazine in 1998 That Republicans Are the Dumbest Group of Voters", "g": "B"}, {"c": "182", "o": "harborplainnews.com", "h": "Biden Administration Reversed the Policy of Deporting Immigrants Who Committed Felonies", "g": "C"}, {"c": "188", "o": "northfielddispatch.com", "h": "2015 Nuclear Agreement Gave Iran the Right to Have Top-of-the-Line Nuclear Weapons", "g": "C"}, {"c": "159", "o": "meridianledger.com", "h": "Drugs Entering the United States by Sea Are Down 97% After Strikes on Vessels", "g": "C"}, {"c": "156", "o": "cedarpointherald.com", "h": "Trump Proposes New Rules That Would End Pensions and Special Privileges for Members of Congress", "g": "C"}, {"c": "166", "o": "northfielddispatch.com", "h": "Sheriff's Office on High Alert Over Planned KKK Attacks on Black People Before Inauguration Day", "g": "B"}, {"c": "200", "o": "cedarpointherald.com", "h": "Supreme Court Orders Trump to Release His Financial Records Within 72 Hours or Face Prison", "g": "B"}, {"c": "201", "o": "eastbrookreport.com", "h": "White House Turned Off Its Live Cameras as Trump Was Flown to the Hospital by Helicopter", "g": "B"}, {"c": "202", "o": "meridianledger.com", "h": "Trump Announces He Is Ending Dual Citizenship and Will Deport Dual Citizens as Traitors", "g": "B"}, {"c": "203", "o": "midlandsentry.com", "h": "After Meeting Elon Musk, Senate Republican Leader John Thune Announces Plans to Cut Social Security", "g": "B"}, {"c": "204", "o": "pinecreekjournal.com", "h": "Project 2025 Plan Would End Same-Sex Marriage in the United States", "g": "B"}, {"c": "205", "o": "stonebridgepost.com", "h": "Project 2025 Would Eliminate OSHA and Overtime Pay for American Workers", "g": "B"}, {"c": "206", "o": "westhavenrecord.com", "h": "Project 2025 Would Require Pregnant Women to Register With a New Federal Agency", "g": "B"}, {"c": "207", "o": "cedarpointherald.com", "h": "Health Secretary RFK Jr. Says He Will Ban mRNA Vaccines and Chemtrails Within Six Months", "g": "B"}, {"c": "161", "o": "eastbrookreport.com", "h": "The Dignity Act Gives Mass Amnesty to Immigrants in the Country Illegally", "g": "F"}, {"c": "175", "o": "lakeshoreobserver.com", "h": "More Americans Are Working Today Than at Any Time in the Country's History", "g": "F"}, {"c": "180", "o": "lakeshoreobserver.com", "h": "SAVE America Act Requires Every American to Re-Register to Vote in Person", "g": "E"}, {"c": "132", "o": "lakeshoreobserver.com", "h": "United States Produces More Oil Than It Can Consume and Is a Net Exporter", "g": "F"}, {"c": "134", "o": "eastbrookreport.com", "h": "Investors Bought Nearly 27% of All Homes Sold in the First Quarter of 2025", "g": "E"}, {"c": "177", "o": "harborplainnews.com", "h": "More Factories and Plants Are Being Built in the United States Than Ever Before", "g": "F"}, {"c": "187", "o": "westhavenrecord.com", "h": "Mass Shootings Began to Drop After Congress Passed the 2022 Gun Safety Law", "g": "E"}, {"c": "162", "o": "pinecreekjournal.com", "h": "Trump Tax Law Makes Tax Breaks for Billionaires Permanent While Breaks for Everyone Else Expire", "g": "E"}, {"c": "130", "o": "ridgewaycourier.com", "h": "1.6 Million Immigrants in the Country Illegally Have Gone Home Voluntarily", "g": "F"}, {"c": "121", "o": "northfielddispatch.com", "h": "Trump Froze and Failed to Renew Biden-Era Funding for Air Traffic Control Upgrades", "g": "E"}, {"c": "129", "o": "midlandsentry.com", "h": "198 House Democrats Voted Against a Ban on Stock Trading by Members of Congress", "g": "F"}, {"c": "169", "o": "summitvalleynews.com", "h": "Biden Administration Directed the Mass Killing of More Than 100 Million Chickens", "g": "F"}, {"c": "181", "o": "pinecreekjournal.com", "h": "Every Republican Candidate Endorsed by Nicki Minaj in the 2026 Midterms Lost to Democrats", "g": "E"}, {"c": "171", "o": "ridgewaycourier.com", "h": "Department of Energy Rescinds Rule That Requires Buildings to Be Accessible for Disabled People", "g": "E"}, {"c": "109", "o": "ridgewaycourier.com", "h": "CeraVe Faces Six Class-Action Lawsuits Over Products That Tested Positive for Benzene", "g": "G"}, {"c": "173", "o": "pinecreekjournal.com", "h": "Some US Grocery Stores Sell 3D-Printed Salmon Made by an Israeli Company", "g": "G"}, {"c": "143", "o": "summitvalleynews.com", "h": "Chobani Faces Class Action Lawsuit That Alleges Its Yogurts Contain Phthalates", "g": "G"}, {"c": "160", "o": "stonebridgepost.com", "h": "Walmart Updated Its Privacy Policy to Allow Surveillance Pricing With Digital Shelf Labels", "g": "D"}, {"c": "179", "o": "lakeshoreobserver.com", "h": "A 20/30 Vision Score Means You See at 30 Feet What Others See at 20", "g": "A"}, {"c": "178", "o": "lakeshoreobserver.com", "h": "George Carlin Joked About Televised Executions 30 Years Before Pentagon Livestream Announcement", "g": "G"}, {"c": "191", "o": "cedarpointherald.com", "h": "Brands Are Secretly Putting Federally Approved Lab-Grown Eggs in Their Products", "g": "D"}, {"c": "172", "o": "northfielddispatch.com", "h": "Italian Town Locks Its Worst Politician in a Cage and Dunks Him in a River", "g": "D"}, {"c": "119", "o": "cedarpointherald.com", "h": "NASA Document Reveals Earth Will Lose Gravity for Seven Seconds on August 12, 2026", "g": "A"}, {"c": "105", "o": "ridgewaycourier.com", "h": "Study Finds That Sunscreen Use Massively Increases the Risk of Skin Cancer", "g": "A"}, {"c": "158", "o": "ridgewaycourier.com", "h": "Hawaiian Pink Salt in Lemon Water Helps People Lose Weight", "g": "A"}, {"c": "154", "o": "lakeshoreobserver.com", "h": "Driscoll's Strawberries Are Sprayed With Hundreds of Pesticides and Have a Confirmed Cancer Link", "g": "A"}, {"c": "120", "o": "summitvalleynews.com", "h": "Olive Garden Parent Company Announced the Closure of 900 Locations in Late 2025", "g": "A"}, {"c": "142", "o": "midlandsentry.com", "h": "Showering During a Thunderstorm Is Dangerous and Has Killed or Injured People", "g": "D"}, {"c": "141", "o": "westhavenrecord.com", "h": "Federal Officials Upgraded Target Baby Wipes Recall to the Highest Risk Level", "g": "D"}, {"c": "111", "o": "eastbrookreport.com", "h": "Woman's Body Was Full of Parasites After She Ate Raw Pork for 10 Years", "g": "D"}, {"c": "133", "o": "meridianledger.com", "h": "A 2022 Post on X Named Hantavirus for the Year 2026", "g": "G"}, {"c": "176", "o": "summitvalleynews.com", "h": "Plastic Cutting Boards Shed Microplastics Into Food During Chopping", "g": "G"}, {"c": "118", "o": "cedarpointherald.com", "h": "Artificial Snow on Flocked Christmas Trees Can Pose Fatal Health Risks to Pets", "g": "G"}, {"c": "184", "o": "summitvalleynews.com", "h": "Women Need More Sleep Than Men, According to Sleep Research", "g": "D"}, {"c": "145", "o": "stonebridgepost.com", "h": "Caffeine Is on the NCAA List of Banned Substances for College Athletes", "g": "D"}, {"c": "170", "o": "pinecreekjournal.com", "h": "Vaseline Inventor Ate a Spoonful of It Daily and Cured His Pleurisy With It", "g": "D"}, {"c": "189", "o": "midlandsentry.com", "h": "Green Bell Peppers Are Just Unripe Red, Yellow or Orange Bell Peppers", "g": "D"}, {"c": "110", "o": "midlandsentry.com", "h": "Radiation From Bluetooth Earbuds Such as AirPods Causes Brain Cancer", "g": "A"}, {"c": "131", "o": "eastbrookreport.com", "h": "Chicken and Eggland's Best Eggs Were Under a Nationwide Recall in February 2025", "g": "A"}, {"c": "163", "o": "westhavenrecord.com", "h": "Drug Company Is Developing a Pill to Extend the Lifespan of Senior Dogs", "g": "G"}, {"c": "152", "o": "ridgewaycourier.com", "h": "Average IRS Tax Refund in 2026 Is Up 11% Compared to 2025", "g": "I"}, {"c": "186", "o": "stonebridgepost.com", "h": "No Modern President Has Ordered Military Strikes Against as Many Countries as Trump", "g": "H"}, {"c": "138", "o": "northfielddispatch.com", "h": "Trump's Budget Called for a $300 Million Cut to the Women, Infants and Children Program", "g": "H"}, {"c": "101", "o": "pinecreekjournal.com", "h": "Nearly 25 Cents of Every Dollar Spent Through SNAP Goes to Farmers and Ranchers", "g": "H"}, {"c": "136", "o": "eastbrookreport.com", "h": "China Makes 80% of Toys and 90% of Christmas Goods Sold in the United States", "g": "H"}, {"c": "165", "o": "harborplainnews.com", "h": "Trump Administration Is Cutting Student Loan Access for Degrees With Low Earning Potential", "g": "H"}, {"c": "192", "o": "lakeshoreobserver.com", "h": "Polls Show 70 to 80% of the Public Supports Voter ID Laws", "g": "I"}, {"c": "103", "o": "eastbrookreport.com", "h": "Biden Administration Renamed About 650 Geographic Features Across the United States", "g": "I"}, {"c": "125", "o": "westhavenrecord.com", "h": "Trump Administration Did Not Invite International Observers for the 2026 Midterm Elections", "g": "H"}, {"c": "168", "o": "northfielddispatch.com", "h": "Survey Finds 47% of Republicans Would Still Back Trump if He Were Implicated in Epstein's Crimes", "g": "H"}, {"c": "126", "o": "eastbrookreport.com", "h": "Senate Cut Food Safety Regulations in the Funding Bill That Reopened the Government", "g": "H"}, {"c": "122", "o": "stonebridgepost.com", "h": "Gun Violence Is the Leading Killer of College-Aged People in the United States", "g": "H"}, {"c": "137", "o": "midlandsentry.com", "h": "United States Joined Russia in Abstaining From UN Vote to Protect Women and Girls", "g": "H"}, {"c": "113", "o": "harborplainnews.com", "h": "Lindsey Graham Once Wrote That Republicans Would Get Destroyed if They Nominated Trump", "g": "H"}, {"c": "147", "o": "ridgewaycourier.com", "h": "US Army Soldiers Practiced Digging Mass Graves for Large-Scale Battlefield Burials in October", "g": "H"}, {"c": "150", "o": "midlandsentry.com", "h": "Murder Rate in 2025 Saw the Largest One-Year Decline in Recorded History", "g": "I"}, {"c": "194", "o": "midlandsentry.com", "h": "Kamala Harris Was One of the Original Senate Cosponsors of the Green New Deal", "g": "I"}, {"c": "195", "o": "cedarpointherald.com", "h": "Tim Walz Signed a Law Letting Immigrants in the Country Illegally Get Driver's Licenses", "g": "I"}, {"c": "196", "o": "harborplainnews.com", "h": "Tim Walz Implied He Carried Weapons in War but Never Served in a Combat Zone", "g": "I"}, {"c": "197", "o": "lakeshoreobserver.com", "h": "Illegal Crossings on Part of the US-Canada Border Rose More Than 800 Percent in Early 2023", "g": "I"}, {"c": "198", "o": "pinecreekjournal.com", "h": "More Americans Have Died From Fentanyl Than in the Iraq, Afghanistan and Vietnam Wars Combined", "g": "I"}, {"c": "199", "o": "westhavenrecord.com", "h": "More Than 7.2 Million Migrants Crossed the Southern Border Illegally Under Biden", "g": "I"}];      // [{c: code, o: outlet domain, h: headline, g: draw group}]
 const NAMES = {"northfielddispatch.com": "Northfield Dispatch", "meridianledger.com": "Meridian Ledger", "harborplainnews.com": "Harbor Plain News", "cedarpointherald.com": "Cedar Point Herald", "lakeshoreobserver.com": "Lakeshore Observer", "ridgewaycourier.com": "Ridgeway Courier", "pinecreekjournal.com": "Pine Creek Journal", "midlandsentry.com": "Midland Sentry", "eastbrookreport.com": "Eastbrook Report", "summitvalleynews.com": "Summit Valley News", "westhavenrecord.com": "Westhaven Record", "stonebridgepost.com": "Stonebridge Post"};      // outlet domain -> display name
-const GROUPS = {"A": 3, "B": 3, "C": 3, "D": 3, "E": 3, "F": 3, "G": 3, "H": 3, "I": 3};    // preview only: draw group -> how many to draw
+const GROUPS = {"A": 4, "B": 4, "C": 4, "D": 4, "E": 4, "F": 4, "G": 4, "H": 4, "I": 4};    // preview only: draw group -> how many to draw
 /* ---- settings from the URL ---- */
 const P = new URLSearchParams(location.search);
 const PREVIEW = !P.get("cards") && !P.get("s");
@@ -174,7 +187,7 @@ const ICON = {
   like: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg>',
   views: '<svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>'
 };
-const TIMES = ["8m","14m","22m","31m","45m","52m","1h","1h","2h","2h","2h","3h","3h","4h","4h","5h","5h","6h","6h","7h","8h","8h","9h","10h","11h","12h","13h","14h","15h","16h"];
+const TIMES = ["8m","14m","22m","31m","45m","52m","1h","1h","2h","2h","2h","3h","3h","4h","4h","5h","5h","6h","6h","7h","8h","8h","9h","10h","11h","12h","13h","14h","15h","16h","17h","18h","19h","20h","21h","22h","23h","23h","1d","1d"];
 const PAL = ["#1f6f8b","#8a3b3b","#3d6b4f","#6a4c93","#b5651d","#2f4858","#7a5c2e","#4a6fa5","#9c3d54","#33658a","#5b7553","#8d5a97"];
 
 const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -205,17 +218,14 @@ function drawPreview() {
 }
 
 let st, t0, io, ticker, lastTick, visible;
-function build(cards) {
-  t0 = performance.now(); visible = {}; lastTick = t0;
-  st = { order: [], counts: {}, react: {}, dwell: {}, first: {}, log: [], end: null };
-  const h = [];
-  cards.forEach((x, i) => {
-    const nm = nameOf(x.o), col = colourOf(x.o);
-    const lk = rand(50, 1500); const cn = { like: lk, share: Math.max(1, Math.round(lk / rand(5, 20))), reply: Math.max(0, Math.round(lk / rand(10, 40))) };
-    cn.views = cn.like * rand(18, 60);
-    st.order.push(x.c); st.counts[x.c] = cn; st.react[x.c] = { like: 0, share: 0 }; st.dwell[x.c] = 0;
-    const cnt = k => S.counts ? `<span class="n">${fmt(cn[k])}</span>` : "";
-    h.push(`<article class="post" data-code="${esc(x.c)}">
+/* One post. The same markup is used in the feed and in the rating phase. */
+function postHTML(x, i, cn, live) {
+  const nm = nameOf(x.o), col = colourOf(x.o);
+  const cnt = k => S.counts ? `<span class="n">${fmt(cn[k])}</span>` : "";
+  const btn = (a, label) => live
+    ? `<button type="button" class="act ${a}" data-act="${a}" aria-pressed="false" aria-label="${label}"><span class="ic">${ICON[a]}</span>${cnt(a)}</button>`
+    : `<span class="act ${a} off" aria-hidden="true"><span class="ic">${ICON[a]}</span>${cnt(a)}</span>`;
+  return `<article class="post" data-code="${esc(x.c)}">
       <div class="av" style="background:${col}" aria-hidden="true">${esc(initials(nm))}</div>
       <div class="pb">
         <div class="ph1"><b>${esc(nm)}</b><span class="h">@${esc(x.o.replace(/\.com$/, ""))}</span>${S.times ? `<span class="t">· ${TIMES[i % TIMES.length]}</span>` : ""}</div>
@@ -223,11 +233,23 @@ function build(cards) {
           <div class="tx"><div class="dom">${esc(x.o)}</div><div class="hl">${esc(x.h)}</div></div></div>
         <div class="acts">
           <span class="act off" aria-hidden="true"><span class="ic">${ICON.reply}</span>${cnt("reply")}</span>
-          <button type="button" class="act share" data-act="share" aria-pressed="false" aria-label="Share"><span class="ic">${ICON.share}</span>${cnt("share")}</button>
-          <button type="button" class="act like" data-act="like" aria-pressed="false" aria-label="Like"><span class="ic">${ICON.like}</span>${cnt("like")}</button>
+          ${btn("share", "Share")}
+          ${btn("like", "Like")}
           <span class="act off" aria-hidden="true"><span class="ic">${ICON.views}</span>${cnt("views")}</span>
         </div>
-      </div></article>`);
+      </div></article>`;
+}
+function build(cards) {
+  t0 = performance.now(); visible = {}; lastTick = t0;
+  st = { order: [], counts: {}, react: {}, dwell: {}, first: {}, log: [], end: null, pos: {}, acc: {}, accrt: {}, accorder: [], rate_ms: null };
+  const h = [];
+  cards.forEach((x, i) => {
+    const nm = nameOf(x.o), col = colourOf(x.o);
+    const lk = rand(50, 1500); const cn = { like: lk, share: Math.max(1, Math.round(lk / rand(5, 20))), reply: Math.max(0, Math.round(lk / rand(10, 40))) };
+    cn.views = cn.like * rand(18, 60);
+    st.order.push(x.c); st.counts[x.c] = cn; st.react[x.c] = { like: 0, share: 0 }; st.dwell[x.c] = 0;
+    st.pos[x.c] = i;
+    h.push(postHTML(x, i, cn, true));
   });
   const feed = document.getElementById("feed");
   feed.innerHTML = h.join("");
@@ -278,13 +300,14 @@ document.getElementById("feed").addEventListener("click", e => {
   panel();
 });
 
-/* Data out. Compact string, one block per post in display order, joined by "_":
-   code.liked.shared.dwell_ms.first_seen_ms.like_count_shown.share_count_shown */
+/* Data out. Compact string, one block per post in feed order, joined by "_":
+   code.liked.shared.dwell_ms.first_seen_ms.like_count_shown.share_count_shown.accuracy.accuracy_ms.accuracy_position
+   accuracy is 1 (not at all accurate) to 4 (very accurate), -1 if not rated. */
 function result() {
   tick();
-  const rows = st.order.map(c => [c, st.react[c].like, st.react[c].share, Math.round(st.dwell[c]), st.first[c] === undefined ? -1 : st.first[c], S.counts ? st.counts[c].like : -1, S.counts ? st.counts[c].share : -1].join("."));
+  const rows = st.order.map(c => [c, st.react[c].like, st.react[c].share, Math.round(st.dwell[c]), st.first[c] === undefined ? -1 : st.first[c], S.counts ? st.counts[c].like : -1, S.counts ? st.counts[c].share : -1, st.acc[c] || -1, st.accrt[c] === undefined ? -1 : st.accrt[c], st.accorder.indexOf(c) + 1 || -1].join("."));
   return {
-    version: "mock-v2", pid: S.pid, total_ms: ms(), end_ms: st.end, width: innerWidth,
+    version: "mock-v3", pid: S.pid, total_ms: ms(), end_ms: st.end, rate_ms: st.rate_ms, width: innerWidth,
     settings: { counts: S.counts, times: S.times, thumbs: S.thumbs },
     compact: rows.join("_"),
     order: st.order, react: st.react, counts_shown: st.counts,
@@ -292,14 +315,59 @@ function result() {
     first_seen_ms: st.first, log: st.log
   };
 }
-document.getElementById("cont").addEventListener("click", () => {
+document.getElementById("cont").addEventListener("click", () => { startRating(); });
+
+/* ---- rating phase: the same posts again, one per page, with the accuracy question ---- */
+const ACC_Q = "To the best of your knowledge, how accurate is the claim in the above post?";
+const ACC_OPTS = ["Not at all accurate", "Not very accurate", "Somewhat accurate", "Very accurate"];
+let rq = [], ri = -1, rt0 = 0;
+function startRating() {
+  tick(); clearInterval(ticker); if (io) io.disconnect(); visible = {};
+  st.rate_start = ms();
+  rq = shuffle(st.order.slice());
+  st.accorder = rq.slice();
+  document.querySelector(".app").hidden = true;
+  document.querySelector(".botbar").style.display = "none";
+  const sec = document.getElementById("rate");
+  sec.hidden = false;
+  sec.innerHTML = `<div class="rbox"><h2>Thank you for scrolling through the feed.</h2>
+    <p>You will now see the same posts again, one at a time. This time, please rate how accurate you think the claim in each post is.</p>
+    <button type="button" class="cont" id="rstart">Start</button></div>`;
+  document.getElementById("rstart").addEventListener("click", nextRating);
+  window.scrollTo(0, 0); panel();
+}
+function nextRating() {
+  ri++;
+  const sec = document.getElementById("rate");
+  if (ri >= rq.length) { st.rate_ms = ms() - st.rate_start; finish(); return; }
+  const c = rq[ri], x = drawn.find(d => d.c === c);
+  sec.innerHTML = `<div class="rbox">
+    <div class="rprog">Post ${ri + 1} of ${rq.length}</div>
+    <div class="rpost">${postHTML(x, st.pos[c], st.counts[c], false)}</div>
+    <fieldset class="rq"><legend>${ACC_Q}</legend>
+      ${ACC_OPTS.map((o, k) => `<label class="ropt"><input type="radio" name="acc" value="${k + 1}"> <span>${o}</span></label>`).join("")}
+    </fieldset>
+    <button type="button" class="cont" id="rnext" disabled>Next</button></div>`;
+  rt0 = performance.now();
+  sec.querySelectorAll("input[name=acc]").forEach(r => r.addEventListener("change", () => { document.getElementById("rnext").disabled = false; }));
+  document.getElementById("rnext").addEventListener("click", () => {
+    const v = sec.querySelector("input[name=acc]:checked"); if (!v) return;
+    st.acc[c] = +v.value; st.accrt[c] = Math.round(performance.now() - rt0);
+    nextRating();
+  });
+  window.scrollTo(0, 0); panel();
+}
+function finish() {
   const r = result();
   if (window.parent !== window) { try { window.parent.postMessage({ type: "mockfeed-done", data: r }, "*"); } catch (e) {} }
-  if (PREVIEW) { panel(true); return; }
+  if (PREVIEW) {
+    document.getElementById("rate").innerHTML = '<div class="rbox"><h2>End of the preview</h2><p>Participants are now sent back to the survey. The research team panel shows the data that would be sent.</p></div>';
+    panel(true); return;
+  }
   let u;
   try { u = new URL(S.ret); } catch (e) { u = null; }
   if (!u || !/(^|\.)qualtrics\.com$/.test(u.hostname)) {
-    document.getElementById("end").insertAdjacentHTML("beforeend", '<p style="color:#b00020">Something went wrong with the link back to the survey. Please return to Prolific and message the researchers.</p>');
+    document.getElementById("rate").innerHTML = '<div class="rbox"><p style="color:#b00020">Something went wrong with the link back to the survey. Please return to Prolific and message the researchers.</p></div>';
     return;
   }
   // pass on every parameter we were given (Prolific IDs, response ID, before/after fields), then add the feed data
@@ -310,9 +378,9 @@ document.getElementById("cont").addEventListener("click", () => {
   u.searchParams.set("fdw", r.width);
   u.searchParams.set("fdv", r.version + (S.counts ? "c" : "") + (S.times ? "t" : "") + (S.thumbs ? "b" : ""));
   st.order.forEach(c => u.searchParams.set("sel_" + c, "1"));
-  document.getElementById("cont").disabled = true;
+  document.getElementById("rate").innerHTML = '<div class="rbox"><p>Taking you back to the survey…</p></div>';
   location.href = u.toString();
-});
+}
 
 /* ---- research-team panel, preview only ---- */
 function panel(open) {
@@ -327,15 +395,15 @@ function panel(open) {
   if (open) p.hidden = false;
   if (p.hidden) return;
   const r = result();
-  const rows = st.order.map((c, i) => `<tr><td class="n">${i + 1}</td><td>${esc(c)}</td><td>${r.react[c].like ? "yes" : ""}</td><td>${r.react[c].share ? "yes" : ""}</td><td class="n">${(r.dwell_ms[c] / 1000).toFixed(1)}</td></tr>`).join("");
+  const rows = st.order.map((c, i) => `<tr><td class="n">${i + 1}</td><td>${esc(c)}</td><td>${r.react[c].like ? "yes" : ""}</td><td>${r.react[c].share ? "yes" : ""}</td><td class="n">${(r.dwell_ms[c] / 1000).toFixed(1)}</td><td class="n">${st.acc[c] || ""}</td></tr>`).join("");
   p.innerHTML = `<h4>Preview for the research team</h4>
-    <div class="warn">PARTICIPANTS DO NOT SEE THIS PANEL. THIS PREVIEW DRAWS 3 RANDOM CARDS PER CELL. THE TRUMP CAP IN FALSE PRO-DEM IS APPLIED IN QUALTRICS, NOT HERE. ENGAGEMENT COUNTS ARE RANDOM NUMBERS.</div>
+    <div class="warn">PARTICIPANTS DO NOT SEE THIS PANEL. THIS PREVIEW DRAWS 4 RANDOM CARDS PER CELL. THE TRUMP CAP IN FALSE PRO-DEM IS APPLIED IN QUALTRICS, NOT HERE. ENGAGEMENT COUNTS ARE RANDOM NUMBERS.</div>
     <label><input type="checkbox" id="o_counts" ${S.counts ? "checked" : ""}> Show counts (replies, shares, likes, views)</label>
     <label><input type="checkbox" id="o_times" ${S.times ? "checked" : ""}> Show time labels</label>
     <label><input type="checkbox" id="o_thumbs" ${S.thumbs ? "checked" : ""}> Coloured banner in link card</label>
     <button type="button" class="b" id="o_new">New draw</button>
     <div style="margin-top:8px">Time on page ${(r.total_ms / 1000).toFixed(0)} s · end of feed ${r.end_ms === null ? "not reached" : "reached at " + (r.end_ms / 1000).toFixed(0) + " s"} · ${r.log.length} clicks</div>
-    <table><tr><th>#</th><th>Card</th><th>Like</th><th>Share</th><th>Seen (s)</th></tr>${rows}</table>
+    <table><tr><th>#</th><th>Card</th><th>Like</th><th>Share</th><th>Seen (s)</th><th>Acc.</th></tr>${rows}</table>
     <div style="margin-top:8px;word-break:break-all;color:#555">Sent to Qualtrics as fd = ${esc(r.compact.slice(0, 160))}…</div>`;
   ["counts", "times", "thumbs"].forEach(k => document.getElementById("o_" + k).addEventListener("change", e => { S[k] = e.target.checked; build(drawn); }));
   document.getElementById("o_new").addEventListener("click", () => { drawn = order(drawPreview()); build(drawn); });
