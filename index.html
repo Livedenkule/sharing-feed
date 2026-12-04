@@ -403,6 +403,7 @@ function finish() {
   u.searchParams.set("fdr", st.reloads || 0);
   try { sessionStorage.removeItem(SKEY); } catch (e) {}
   phase = "done";
+  try { sessionStorage.setItem(SKEY + "_done", u.toString()); } catch (e) {}
   u.searchParams.set("fdv", r.version + (S.counts ? "c" : "") + (S.times ? "t" : "") + (S.thumbs ? "b" : ""));
   st.order.forEach(c => u.searchParams.set("sel_" + c, "1"));
   document.getElementById("rate").innerHTML = '<div class="rbox"><p>Taking you back to the survey…</p></div>';
@@ -449,8 +450,17 @@ if (PREVIEW) {
   const want = new Set(P.get("cards").split(/[,_.\s]+/).filter(Boolean));
   drawn = order(CARDS.filter(x => want.has(x.c)));
 }
-const saved = loadSaved();
-if (saved) {
+let doneUrl = null;
+if (!PREVIEW) { try { doneUrl = sessionStorage.getItem(SKEY + "_done"); } catch (e) {} }
+const saved = doneUrl ? null : loadSaved();
+if (doneUrl) {
+  phase = "done";
+  document.querySelector(".app").hidden = true;
+  document.querySelector(".botbar").style.display = "none";
+  const sec = document.getElementById("rate"); sec.hidden = false;
+  sec.innerHTML = '<div class="rbox"><h2>You have already finished this part.</h2><p>Your answers are saved. Please go back to the survey to continue.</p><button type="button" class="cont" id="rback">Back to the survey</button></div>';
+  document.getElementById("rback").addEventListener("click", () => { location.href = doneUrl; });
+} else if (saved) {
   saved.st.reloads = (saved.st.reloads || 0) + 1;
   drawn = saved.st.order.map(c => CARDS.find(x => x.c === c)).filter(Boolean);
   build(drawn, saved);
