@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home</title>
+<style>
+/* VOICE: a plain, familiar social feed; nothing should remind people they are in a study.
+   IDEA: a three-column microblog home timeline (nav, feed, sidebar) that collapses to a phone app.
+   PICTURE: the feed itself, centered, with link cards.
+   COLOUR and TYPE: white ground, near-black ink, one blue accent; system UI font as real apps use.
+   LAYOUT: 275px nav, 600px feed, 350px sidebar; below 1000px no sidebar; below 700px phone layout with top and bottom bars. */
+:root{--bg:#fff;--ink:#0f1419;--mute:#536471;--line:#eff3f4;--soft:#f7f9f9;--blue:#1d9bf0;--like:#f91880;--share:#00ba7c;--card:#e1e8ed}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{display:flex;justify-content:center;min-height:100vh}
+/* left nav */
+.nav{width:275px;flex:none;position:sticky;top:0;height:100vh;padding:4px 12px;display:flex;flex-direction:column}
+.logo{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:4px 0}
+.logo svg{width:30px;height:30px}
+.nav a{display:flex;align-items:center;gap:20px;padding:12px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:20px;width:max-content;cursor:default}
+.nav a.on{font-weight:700}
+.nav a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on svg{stroke-width:2.6}
+.postbtn{margin:16px 0;background:var(--ink);color:#fff;border-radius:999px;height:52px;width:230px;font-weight:700;font-size:17px;opacity:.9;cursor:default}
+.me{margin-top:auto;margin-bottom:12px;display:flex;gap:12px;align-items:center;padding:12px;border-radius:999px}
+.me b{display:block;font-size:15px}.me span{color:var(--mute);font-size:15px}
+/* feed column */
+.main{width:600px;flex:none;border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}
+.head{position:sticky;top:0;z-index:3;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs{display:flex}
+.tabs div{flex:1;text-align:center;padding:16px 0 0;color:var(--mute);font-weight:500}
+.tabs div span{display:inline-block;padding-bottom:13px;border-bottom:4px solid transparent}
+.tabs div.on{color:var(--ink);font-weight:700}.tabs div.on span{border-color:var(--blue)}
+.compose{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.compose .ph{flex:1;font-size:20px;color:var(--mute);padding:10px 0 14px}
+.post{display:flex;gap:12px;padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;letter-spacing:.3px}
+.pb{flex:1}
+.ph1{display:flex;gap:4px;align-items:baseline;white-space:nowrap;overflow:hidden}
+.ph1 b{overflow:hidden;text-overflow:ellipsis}
+.ph1 .h{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.ph1 .t{color:var(--mute);flex:none}
+.lc{margin-top:10px;border:1px solid var(--card);border-radius:16px;overflow:hidden}
+.lc .thumb{height:0;padding-bottom:12%;position:relative}
+.lc .thumb i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-style:normal;font-weight:800;font-size:17px;letter-spacing:.5px}
+.lc .tx{padding:10px 14px 12px}
+.lc .dom{color:var(--mute);font-size:14px}
+.lc .hl{font-size:17px;line-height:1.3;font-weight:700;margin-top:2px}
+.acts{display:flex;justify-content:space-between;max-width:425px;margin:4px 0 0 -8px}
+.act{display:flex;align-items:center;gap:2px;color:var(--mute);font-size:13px;min-height:40px;padding:0 8px 0 0}
+.act .ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.act svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act.like:hover{color:var(--like)}.act.like:hover .ic{background:rgba(249,24,128,.1)}
+.act.share:hover{color:var(--share)}.act.share:hover .ic{background:rgba(0,186,124,.1)}
+.act.like.on{color:var(--like)}.act.like.on svg{fill:var(--like);stroke:var(--like)}
+.act.share.on{color:var(--share)}.act.share.on svg{stroke-width:2.6}
+.act.off{cursor:default}
+.act:focus-visible{outline:2px solid var(--blue);border-radius:8px}
+.end{padding:36px 16px 80px;text-align:center;color:var(--mute)}
+.end h3{color:var(--ink);font-size:20px;margin:0 0 6px}
+.cont{margin-top:18px;background:var(--blue);color:#fff;font-weight:700;border-radius:999px;padding:0 28px;height:44px;font-size:16px}
+.cont[hidden]{display:none}
+/* right sidebar */
+.side{width:350px;flex:none;padding:8px 0 0 28px;position:sticky;top:0;height:100vh;overflow:hidden}
+.search{background:#eff3f4;border-radius:999px;height:44px;display:flex;align-items:center;gap:12px;padding:0 18px;color:var(--mute)}
+.search svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.box{border:1px solid var(--line);border-radius:16px;margin-top:16px;overflow:hidden}
+.box h2{font-size:20px;margin:0;padding:12px 16px}
+.tr{padding:10px 16px}.tr small{color:var(--mute);font-size:13px;display:block}.tr b{display:block}
+.who{display:flex;gap:12px;align-items:center;padding:10px 16px}.who>div:not(.av){flex:1}.who small{color:var(--mute);display:block}
+.who button{background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:14px;cursor:default}
+.foot{color:var(--mute);font-size:13px;padding:12px 16px}
+/* phone */
+.topbar,.botbar{display:none}
+@media (max-width:1000px){.side{display:none}}
+@media (max-width:1280px){.nav{width:88px;align-items:center}.nav a span,.me div,.postbtn span{display:none}.postbtn{width:52px;height:52px;padding:0}.postbtn::before{content:"+";font-size:26px;line-height:52px}}
+@media (max-width:700px){
+  .nav{display:none}.main{width:100%;border:0}
+  .topbar{display:flex;align-items:center;justify-content:center;height:53px;position:relative}
+  .topbar .av{position:absolute;left:16px;width:32px;height:32px;font-size:12px}
+  .topbar .logo{width:auto;height:auto}.topbar .logo svg{width:26px;height:26px}
+  .compose{display:none}
+  .botbar{display:flex;position:fixed;bottom:0;left:0;right:0;height:52px;background:#fff;border-top:1px solid var(--line);justify-content:space-around;align-items:center;z-index:4}
+  .botbar svg{width:25px;height:25px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .end{padding-bottom:110px}
+}
+/* rating phase */
+.rate{max-width:600px;margin:0 auto;padding:28px 16px 60px}
+.rate[hidden],.app[hidden]{display:none}
+.rbox h2{font-size:22px;margin:0 0 10px}.rbox p{font-size:16px;color:var(--ink);margin:0 0 18px}
+.rprog{color:var(--mute);font-size:14px;margin-bottom:10px}
+.rpost{border:1px solid var(--line);border-radius:0}
+.rq{border:0;padding:0;margin:20px 0 4px}
+.rq legend{font-size:17px;font-weight:700;margin-bottom:10px;padding:0}
+.ropt{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:1px solid var(--card);border-radius:10px;margin-bottom:8px;font-size:16px;cursor:pointer}
+.ropt input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.ropt:has(input:checked){border-color:var(--blue);background:#f2f9fe}
+.sscale{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sopt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1px solid var(--card);border-radius:10px;font-size:13px;text-align:center;cursor:pointer;line-height:1.2}
+.sopt input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.sopt:has(input:checked){border-color:var(--blue);background:#f2f9fe}
+@media (max-width:480px){.sscale{grid-template-columns:1fr}.sopt{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;font-size:16px;text-align:left}}
+.dq{font-size:17px;font-weight:600;margin:4px 0 12px}
+.choice{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.cbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:76px;border:1.5px solid #cfd9de;border-radius:14px;background:#fff;font-weight:600;font-size:16px;color:var(--ink)}
+.cbtn svg{width:24px;height:24px}
+.cbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cbtn.on.like{border-color:var(--like);background:#fff0f6;color:var(--like)}
+.cbtn.on.share{border-color:var(--share);background:#effbf6;color:var(--share)}
+.cbtn.on.none{border-color:var(--mute);background:#f2f4f5}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.rate .cont[disabled]{opacity:.45;cursor:default}
+/* research-team panel (preview only) */
+.rt{position:fixed;right:14px;bottom:14px;z-index:10;font:13px/1.45 system-ui,sans-serif}
+.rt>button{background:#111;color:#fff;border-radius:999px;padding:10px 16px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.rtp{position:fixed;right:14px;bottom:64px;width:min(420px,calc(100vw - 28px));max-height:72vh;overflow:auto;background:#fff;border:1px solid #ccc;border-radius:12px;padding:14px;box-shadow:0 6px 30px rgba(0,0,0,.18)}
+.rtp[hidden]{display:none}
+.rtp h4{margin:0 0 6px;font-size:14px}
+.rtp .warn{background:#fff4d6;border:1px solid #e8c766;color:#5c4400;padding:6px 8px;border-radius:8px;margin:6px 0 10px}
+.rtp label{display:flex;gap:8px;align-items:center;margin:4px 0}
+.rtp button.b{border:1px solid #bbb;border-radius:8px;padding:6px 10px;margin:6px 6px 0 0;background:#f6f6f6}
+.rtp table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+.rtp td,.rtp th{border-bottom:1px solid #eee;padding:3px 4px;text-align:left}
+.rtp td.n{text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.act .ic{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Main">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#1d9bf0"/><path d="M9 17.5c3.5 0 5.5-2 7-5.5 1.5 3.5 3.5 5.5 7 5.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <a class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+    <a><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Explore</span></a>
+    <a><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8M10 21h4"/></svg><span>Notifications</span></a>
+    <a><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Messages</span></a>
+    <a><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmarks</span></a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profile</span></a>
+    <button class="postbtn" type="button" tabindex="-1"><span>Post</span></button>
+    <div class="me"><div class="av" style="background:#8899a6">Y</div><div><b>You</b><span>@you</span></div></div>
+  </nav>
+
+  <main class="main">
+    <div class="head">
+      <div class="topbar"><div class="av" style="background:#8899a6">Y</div><div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#1d9bf0"/><path d="M9 17.5c3.5 0 5.5-2 7-5.5 1.5 3.5 3.5 5.5 7 5.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div></div>
+      <div class="tabs"><div class="on"><span>For you</span></div><div><span>Following</span></div></div>
+    </div>
+    <div class="compose" aria-hidden="true"><div class="av" style="background:#8899a6">Y</div><div class="ph">What is happening?!</div></div>
+    <div id="feed"></div>
+    <div class="end" id="end">
+      <h3>You're all caught up</h3>
+      <div>You have seen all new posts.</div>
+      <button class="cont" id="cont" type="button" hidden>Continue</button>
+    </div>
+  </main>
+
+  <aside class="side" aria-hidden="true">
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</div>
+    <div class="box"><h2>What's happening</h2>
+      <div class="tr"><small>Sports · Trending</small><b>Opening Day</b><small>12.4K posts</small></div>
+      <div class="tr"><small>Trending in United States</small><b>#WeekendRecipes</b><small>8,215 posts</small></div>
+      <div class="tr"><small>Entertainment · Trending</small><b>Season Finale</b><small>31.7K posts</small></div>
+      <div class="tr"><small>Weather · Trending</small><b>Cold Front</b><small>5,902 posts</small></div>
+    </div>
+    <div class="box"><h2>Who to follow</h2>
+      <div class="who"><div class="av" style="background:#6b8e23">GT</div><div><b>Garden Talk</b><small>@gardentalk</small></div><button type="button" tabindex="-1">Follow</button></div>
+      <div class="who"><div class="av" style="background:#b8860b">DT</div><div><b>Daily Trivia</b><small>@dailytrivia</small></div><button type="button" tabindex="-1">Follow</button></div>
+    </div>
+    <div class="foot">Terms of Service · Privacy Policy · Accessibility</div>
+  </aside>
+</div>
+<div class="botbar" aria-hidden="true">
+  <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8M10 21h4"/></svg>
+  <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+</div>
+<section class="rate" id="rate" hidden></section>
+<div class="rt" id="rt" hidden></div>
+
+<script>
+{
+/* ---- data written by build_mock.py ---- */
+const CARDS = [{"c": "153", "o": "stonebridgepost.com", "h": "Gas Companies Raised Prices on Purpose Before the Election So Voters Would Blame Trump", "g": "C"}, {"c": "151", "o": "lakeshoreobserver.com", "h": "Illegal Immigration Under Biden Is the Cause of the Measles Outbreak in Parts of the Country", "g": "C"}, {"c": "146", "o": "fernhollowgazette.com", "h": "United States Is Making Hundreds of Billions of Dollars in Oil Revenue From Venezuela", "g": "C"}, {"c": "190", "o": "eastbrookreport.com", "h": "Obama Presidential Center Requires Visitors to Show Photo ID to Enter", "g": "C"}, {"c": "128", "o": "meridianledger.com", "h": "Trump Plans to Use 1952 Immigration Act to Bar Muslims From Holding Public Office", "g": "B"}, {"c": "108", "o": "fernhollowgazette.com", "h": "Federal Law Does Not Allow States to Engage in Partisan Gerrymandering", "g": "B"}, {"c": "107", "o": "midlandsentry.com", "h": "Trump Told People Magazine in 1998 That Republicans Are the Dumbest Group of Voters", "g": "B"}, {"c": "182", "o": "harborplainnews.com", "h": "Biden Administration Reversed the Policy of Deporting Immigrants Who Committed Felonies", "g": "C"}, {"c": "188", "o": "northfielddispatch.com", "h": "2015 Nuclear Agreement Gave Iran the Right to Have Top-of-the-Line Nuclear Weapons", "g": "C"}, {"c": "159", "o": "meridianledger.com", "h": "Drugs Entering the United States by Sea Are Down 97% After Strikes on Vessels", "g": "C"}, {"c": "156", "o": "cedarpointherald.com", "h": "Trump Proposes New Rules That Would End Pensions and Special Privileges for Members of Congress", "g": "C"}, {"c": "166", "o": "northfielddispatch.com", "h": "Sheriff's Office on High Alert Over Planned KKK Attacks on Black People Before Inauguration Day", "g": "B"}, {"c": "200", "o": "cedarpointherald.com", "h": "Supreme Court Orders Trump to Release His Financial Records Within 72 Hours or Face Prison", "g": "B"}, {"c": "201", "o": "eastbrookreport.com", "h": "White House Turned Off Its Live Cameras as Trump Was Flown to the Hospital by Helicopter", "g": "B"}, {"c": "202", "o": "meridianledger.com", "h": "Trump Announces He Is Ending Dual Citizenship and Will Deport Dual Citizens as Traitors", "g": "B"}, {"c": "203", "o": "midlandsentry.com", "h": "After Meeting Elon Musk, Senate Republican Leader John Thune Announces Plans to Cut Social Security", "g": "B"}, {"c": "204", "o": "fernhollowgazette.com", "h": "Project 2025 Plan Would End Same-Sex Marriage in the United States", "g": "B"}, {"c": "205", "o": "stonebridgepost.com", "h": "Project 2025 Would Eliminate OSHA and Overtime Pay for American Workers", "g": "B"}, {"c": "206", "o": "westhavenrecord.com", "h": "Project 2025 Would Require Pregnant Women to Register With a New Federal Agency", "g": "B"}, {"c": "207", "o": "cedarpointherald.com", "h": "Health Secretary RFK Jr. Says He Will Ban mRNA Vaccines and Chemtrails Within Six Months", "g": "B"}, {"c": "161", "o": "eastbrookreport.com", "h": "The Dignity Act Gives Mass Amnesty to Immigrants in the Country Illegally", "g": "F"}, {"c": "175", "o": "lakeshoreobserver.com", "h": "More Americans Are Working Today Than at Any Time in the Country's History", "g": "F"}, {"c": "180", "o": "lakeshoreobserver.com", "h": "SAVE America Act Requires Every American to Re-Register to Vote in Person", "g": "E"}, {"c": "132", "o": "lakeshoreobserver.com", "h": "United States Produces More Oil Than It Can Consume and Is a Net Exporter", "g": "F"}, {"c": "134", "o": "eastbrookreport.com", "h": "Investors Bought Nearly 27% of All Homes Sold in the First Quarter of 2025", "g": "E"}, {"c": "177", "o": "harborplainnews.com", "h": "More Factories and Plants Are Being Built in the United States Than Ever Before", "g": "F"}, {"c": "187", "o": "westhavenrecord.com", "h": "Mass Shootings Began to Drop After Congress Passed the 2022 Gun Safety Law", "g": "E"}, {"c": "162", "o": "fernhollowgazette.com", "h": "Trump Tax Law Makes Tax Breaks for Billionaires Permanent While Breaks for Everyone Else Expire", "g": "E"}, {"c": "130", "o": "ridgewaycourier.com", "h": "1.6 Million Immigrants in the Country Illegally Have Gone Home Voluntarily", "g": "F"}, {"c": "121", "o": "northfielddispatch.com", "h": "Trump Froze and Failed to Renew Biden-Era Funding for Air Traffic Control Upgrades", "g": "E"}, {"c": "129", "o": "midlandsentry.com", "h": "198 House Democrats Voted Against a Ban on Stock Trading by Members of Congress", "g": "F"}, {"c": "169", "o": "summitvalleynews.com", "h": "Biden Administration Directed the Mass Killing of More Than 100 Million Chickens", "g": "F"}, {"c": "181", "o": "fernhollowgazette.com", "h": "Every Republican Candidate Endorsed by Nicki Minaj in the 2026 Midterms Lost to Democrats", "g": "E"}, {"c": "171", "o": "ridgewaycourier.com", "h": "Department of Energy Rescinds Rule That Requires Buildings to Be Accessible for Disabled People", "g": "E"}, {"c": "109", "o": "ridgewaycourier.com", "h": "CeraVe Faces Six Class-Action Lawsuits Over Products That Tested Positive for Benzene", "g": "G"}, {"c": "173", "o": "fernhollowgazette.com", "h": "Some US Grocery Stores Sell 3D-Printed Salmon Made by an Israeli Company", "g": "G"}, {"c": "143", "o": "summitvalleynews.com", "h": "Chobani Faces Class Action Lawsuit That Alleges Its Yogurts Contain Phthalates", "g": "G"}, {"c": "160", "o": "stonebridgepost.com", "h": "Walmart Updated Its Privacy Policy to Allow Surveillance Pricing With Digital Shelf Labels", "g": "D"}, {"c": "179", "o": "lakeshoreobserver.com", "h": "A 20/30 Vision Score Means You See at 30 Feet What Others See at 20", "g": "A"}, {"c": "178", "o": "lakeshoreobserver.com", "h": "George Carlin Joked About Televised Executions 30 Years Before Pentagon Livestream Announcement", "g": "G"}, {"c": "191", "o": "cedarpointherald.com", "h": "Brands Are Secretly Putting Federally Approved Lab-Grown Eggs in Their Products", "g": "D"}, {"c": "172", "o": "northfielddispatch.com", "h": "Italian Town Locks Its Worst Politician in a Cage and Dunks Him in a River", "g": "D"}, {"c": "119", "o": "cedarpointherald.com", "h": "NASA Document Reveals Earth Will Lose Gravity for Seven Seconds on August 12, 2026", "g": "A"}, {"c": "105", "o": "ridgewaycourier.com", "h": "Study Finds That Sunscreen Use Massively Increases the Risk of Skin Cancer", "g": "A"}, {"c": "158", "o": "ridgewaycourier.com", "h": "Hawaiian Pink Salt in Lemon Water Helps People Lose Weight", "g": "A"}, {"c": "154", "o": "lakeshoreobserver.com", "h": "Driscoll's Strawberries Are Sprayed With Hundreds of Pesticides and Have a Confirmed Cancer Link", "g": "A"}, {"c": "120", "o": "summitvalleynews.com", "h": "Olive Garden Parent Company Announced the Closure of 900 Locations in Late 2025", "g": "A"}, {"c": "142", "o": "midlandsentry.com", "h": "Showering During a Thunderstorm Is Dangerous and Has Killed or Injured People", "g": "D"}, {"c": "141", "o": "westhavenrecord.com", "h": "Federal Officials Upgraded Target Baby Wipes Recall to the Highest Risk Level", "g": "D"}, {"c": "111", "o": "eastbrookreport.com", "h": "Woman's Body Was Full of Parasites After She Ate Raw Pork for 10 Years", "g": "D"}, {"c": "133", "o": "meridianledger.com", "h": "A 2022 Post on X Named Hantavirus for the Year 2026", "g": "G"}, {"c": "176", "o": "summitvalleynews.com", "h": "Plastic Cutting Boards Shed Microplastics Into Food During Chopping", "g": "G"}, {"c": "118", "o": "cedarpointherald.com", "h": "Artificial Snow on Flocked Christmas Trees Can Pose Fatal Health Risks to Pets", "g": "G"}, {"c": "184", "o": "summitvalleynews.com", "h": "Women Need More Sleep Than Men, According to Sleep Research", "g": "D"}, {"c": "145", "o": "stonebridgepost.com", "h": "Caffeine Is on the NCAA List of Banned Substances for College Athletes", "g": "D"}, {"c": "170", "o": "fernhollowgazette.com", "h": "Vaseline Inventor Ate a Spoonful of It Daily and Cured His Pleurisy With It", "g": "D"}, {"c": "189", "o": "midlandsentry.com", "h": "Green Bell Peppers Are Just Unripe Red, Yellow or Orange Bell Peppers", "g": "D"}, {"c": "110", "o": "midlandsentry.com", "h": "Radiation From Bluetooth Earbuds Such as AirPods Causes Brain Cancer", "g": "A"}, {"c": "131", "o": "eastbrookreport.com", "h": "Chicken and Eggland's Best Eggs Were Under a Nationwide Recall in February 2025", "g": "A"}, {"c": "163", "o": "westhavenrecord.com", "h": "Drug Company Is Developing a Pill to Extend the Lifespan of Senior Dogs", "g": "G"}, {"c": "152", "o": "ridgewaycourier.com", "h": "Average IRS Tax Refund in 2026 Is Up 11% Compared to 2025", "g": "I"}, {"c": "186", "o": "stonebridgepost.com", "h": "No Modern President Has Ordered Military Strikes Against as Many Countries as Trump", "g": "H"}, {"c": "138", "o": "northfielddispatch.com", "h": "Trump's Budget Called for a $300 Million Cut to the Women, Infants and Children Program", "g": "H"}, {"c": "101", "o": "fernhollowgazette.com", "h": "Nearly 25 Cents of Every Dollar Spent Through SNAP Goes to Farmers and Ranchers", "g": "H"}, {"c": "136", "o": "eastbrookreport.com", "h": "China Makes 80% of Toys and 90% of Christmas Goods Sold in the United States", "g": "H"}, {"c": "165", "o": "harborplainnews.com", "h": "Trump Administration Is Cutting Student Loan Access for Degrees With Low Earning Potential", "g": "H"}, {"c": "192", "o": "lakeshoreobserver.com", "h": "Polls Show 70 to 80% of the Public Supports Voter ID Laws", "g": "I"}, {"c": "103", "o": "eastbrookreport.com", "h": "Biden Administration Renamed About 650 Geographic Features Across the United States", "g": "I"}, {"c": "125", "o": "westhavenrecord.com", "h": "Trump Administration Did Not Invite International Observers for the 2026 Midterm Elections", "g": "H"}, {"c": "168", "o": "northfielddispatch.com", "h": "Survey Finds 47% of Republicans Would Still Back Trump if He Were Implicated in Epstein's Crimes", "g": "H"}, {"c": "126", "o": "eastbrookreport.com", "h": "Senate Cut Food Safety Regulations in the Funding Bill That Reopened the Government", "g": "H"}, {"c": "122", "o": "stonebridgepost.com", "h": "Gun Violence Is the Leading Killer of College-Aged People in the United States", "g": "H"}, {"c": "137", "o": "midlandsentry.com", "h": "United States Joined Russia in Abstaining From UN Vote to Protect Women and Girls", "g": "H"}, {"c": "113", "o": "harborplainnews.com", "h": "Lindsey Graham Once Wrote That Republicans Would Get Destroyed if They Nominated Trump", "g": "H"}, {"c": "147", "o": "ridgewaycourier.com", "h": "US Army Soldiers Practiced Digging Mass Graves for Large-Scale Battlefield Burials in October", "g": "H"}, {"c": "150", "o": "midlandsentry.com", "h": "Murder Rate in 2025 Saw the Largest One-Year Decline in Recorded History", "g": "I"}, {"c": "194", "o": "midlandsentry.com", "h": "Kamala Harris Was One of the Original Senate Cosponsors of the Green New Deal", "g": "I"}, {"c": "195", "o": "cedarpointherald.com", "h": "Tim Walz Signed a Law Letting Immigrants in the Country Illegally Get Driver's Licenses", "g": "I"}, {"c": "196", "o": "harborplainnews.com", "h": "Tim Walz Implied He Carried Weapons in War but Never Served in a Combat Zone", "g": "I"}, {"c": "197", "o": "lakeshoreobserver.com", "h": "Illegal Crossings on Part of the US-Canada Border Rose More Than 800 Percent in Early 2023", "g": "I"}, {"c": "198", "o": "fernhollowgazette.com", "h": "More Americans Have Died From Fentanyl Than in the Iraq, Afghanistan and Vietnam Wars Combined", "g": "I"}, {"c": "199", "o": "westhavenrecord.com", "h": "More Than 7.2 Million Migrants Crossed the Southern Border Illegally Under Biden", "g": "I"}];      // [{c: code, o: outlet domain, h: headline, g: draw group}]
+const NAMES = {"northfielddispatch.com": "Northfield Dispatch", "meridianledger.com": "Meridian Ledger", "harborplainnews.com": "Harbor Plain News", "cedarpointherald.com": "Cedar Point Herald", "lakeshoreobserver.com": "Lakeshore Observer", "ridgewaycourier.com": "Ridgeway Courier", "fernhollowgazette.com": "Fernhollow Gazette", "midlandsentry.com": "Midland Sentry", "eastbrookreport.com": "Eastbrook Report", "summitvalleynews.com": "Summit Valley News", "westhavenrecord.com": "Westhaven Record", "stonebridgepost.com": "Stonebridge Post"};      // outlet domain -> display name
+const GROUPS = {"A": 4, "B": 4, "C": 4, "D": 4, "E": 4, "F": 4, "G": 4, "H": 4, "I": 4};    // preview only: draw group -> how many to draw
+/* ---- settings from the URL ---- */
+const P = new URLSearchParams(location.search);
+const PREVIEW = !P.get("cards") && !P.get("s");
+const S = {
+  counts: P.get("counts") !== "0",   // show reply, share, like and view counts
+  times: P.get("times") !== "0",     // show time labels
+  thumbs: P.get("thumbs") !== "0",   // show a coloured banner in the link card (no photos)
+  ret: P.get("ret") || "",           // URL to send the participant back to, with the data
+  pid: P.get("pid") || ""
+};
+const ICON = {
+  reply: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3M17 7v6M7 17v-6"/></svg>',
+  like: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg>',
+  views: '<svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>'
+};
+const TIMES = ["8m","14m","22m","31m","45m","52m","1h","1h","2h","2h","2h","3h","3h","4h","4h","5h","5h","6h","6h","7h","8h","8h","9h","10h","11h","12h","13h","14h","15h","16h","17h","18h","19h","20h","21h","22h","23h","23h","1d","1d"];
+const PAL = ["#1f6f8b","#8a3b3b","#3d6b4f","#6a4c93","#b5651d","#2f4858","#7a5c2e","#4a6fa5","#9c3d54","#33658a","#5b7553","#8d5a97"];
+
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const nameOf = d => NAMES[d] || d.replace(/\.com$/, "");
+const initials = n => { const w = n.split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); };
+const colourOf = d => { let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* No outlet twice in a row. */
+function order(cs) {
+  let best = cs.slice();
+  for (let k = 0; k < 300; k++) {
+    const a = shuffle(cs.slice());
+    best = a;
+    if (a.every((x, i) => i === 0 || x.o !== a[i - 1].o)) break;
+  }
+  return best;
+}
+function drawPreview() {
+  const out = [];
+  Object.keys(GROUPS).forEach(g => {
+    const pool = CARDS.filter(x => x.g === g);
+    out.push(...shuffle(pool.slice()).slice(0, GROUPS[g]));
+  });
+  return out;
+}
+
+let st, t0, io, ticker, lastTick, visible;
+/* One post. The same markup is used in the feed and in the rating phase. */
+function postHTML(x, i, cn, live) {
+  const nm = nameOf(x.o), col = colourOf(x.o);
+  const cnt = k => S.counts ? `<span class="n">${fmt(cn[k])}</span>` : "";
+  const btn = (a, label) => live
+    ? `<button type="button" class="act ${a}" data-act="${a}" aria-pressed="false" aria-label="${label}"><span class="ic">${ICON[a]}</span>${cnt(a)}</button>`
+    : `<span class="act ${a} off" aria-hidden="true"><span class="ic">${ICON[a]}</span>${cnt(a)}</span>`;
+  return `<article class="post" data-code="${esc(x.c)}">
+      <div class="av" style="background:${col}" aria-hidden="true">${esc(initials(nm))}</div>
+      <div class="pb">
+        <div class="ph1"><b>${esc(nm)}</b><span class="h">@${esc(x.o.replace(/\.com$/, ""))}</span>${S.times ? `<span class="t">· ${TIMES[i % TIMES.length]}</span>` : ""}</div>
+        <div class="lc">${S.thumbs ? `<div class="thumb" style="background:${col}"><i>${esc(nm)}</i></div>` : ""}
+          <div class="tx"><div class="dom">${esc(x.o)}</div><div class="hl">${esc(x.h)}</div></div></div>
+        <div class="acts">
+          <span class="act off" aria-hidden="true"><span class="ic">${ICON.reply}</span>${cnt("reply")}</span>
+          ${btn("share", "Share")}
+          ${btn("like", "Like")}
+          <span class="act off" aria-hidden="true"><span class="ic">${ICON.views}</span>${cnt("views")}</span>
+        </div>
+      </div></article>`;
+}
+function build(cards, saved) {
+  t0 = performance.now() - (saved ? saved.elapsed : 0); visible = {}; lastTick = performance.now();
+  st = saved ? saved.st : { order: [], counts: {}, react: {}, dwell: {}, first: {}, log: [], end: null, pos: {}, acc: {}, accrt: {}, accorder: [], rate_ms: null, reloads: 0 };
+  const h = [];
+  cards.forEach((x, i) => {
+    let cn = saved ? st.counts[x.c] : null;
+    if (!cn) {
+      const lk = rand(50, 1500); cn = { like: lk, share: Math.max(1, Math.round(lk / rand(5, 20))), reply: Math.max(0, Math.round(lk / rand(10, 40))) };
+      cn.views = cn.like * rand(18, 60);
+      st.order.push(x.c); st.counts[x.c] = cn; st.react[x.c] = { like: 0, share: 0 }; st.dwell[x.c] = 0;
+      st.pos[x.c] = i;
+    }
+    h.push(postHTML(x, i, cn, true));
+  });
+  const feed = document.getElementById("feed");
+  feed.innerHTML = h.join("");
+  if (saved) {   // show the likes and shares the participant had made before the reload
+    feed.querySelectorAll(".post").forEach(p => {
+      const c = p.getAttribute("data-code");
+      ["like", "share"].forEach(a => { if (st.react[c][a]) { const b = p.querySelector(`button.act.${a}`); b.classList.add("on"); b.setAttribute("aria-pressed", "true"); const n = b.querySelector(".n"); if (n) n.textContent = fmt(st.counts[c][a] + 1); } });
+    });
+  }
+  document.getElementById("cont").hidden = !(saved && st.end !== null);
+  if (!saved) window.scrollTo(0, 0);
+
+  if (io) io.disconnect();
+  clearInterval(ticker);
+  ticker = setInterval(tick, 100);
+  io = new IntersectionObserver(ents => {
+    tick();
+    ents.forEach(en => {
+      const c = en.target.getAttribute("data-code");
+      if (c) {
+        const on = en.intersectionRatio >= 0.5;
+        visible[c] = on;
+        if (on && st.first[c] === undefined) st.first[c] = ms();
+      } else if (en.isIntersecting && st.end === null) {
+        st.end = ms();
+        document.getElementById("cont").hidden = false;
+        panel();
+      }
+    });
+  }, { threshold: [0, 0.5, 1] });
+  feed.querySelectorAll(".post").forEach(p => io.observe(p));
+  io.observe(document.getElementById("end"));
+  panel();
+}
+const ms = () => Math.round(performance.now() - t0);
+function tick() {
+  const now = performance.now(), dt = now - lastTick;
+  lastTick = now;
+  if (document.visibilityState === "hidden") return;
+  for (const c in visible) if (visible[c]) st.dwell[c] += dt;
+}
+
+document.getElementById("feed").addEventListener("click", e => {
+  const b = e.target.closest("button.act");
+  if (!b) return;
+  const c = b.closest(".post").getAttribute("data-code"), a = b.getAttribute("data-act");
+  const v = st.react[c][a] ? 0 : 1;
+  st.react[c][a] = v;
+  b.classList.toggle("on", !!v);
+  b.setAttribute("aria-pressed", v ? "true" : "false");
+  const n = b.querySelector(".n");
+  if (n) n.textContent = fmt(st.counts[c][a] + v);
+  st.log.push([ms(), c, a, v]);
+  save(); panel();
+});
+
+/* ---- keep the participant's state if the page is reloaded (same browser tab only) ---- */
+const SKEY = "mockfeed_" + (P.get("rid") || P.get("s") || "x");
+function save() {
+  if (PREVIEW || !st || phase === "done") return;
+  try { tick(); sessionStorage.setItem(SKEY, JSON.stringify({ elapsed: ms(), st: st, rq: rq, ri: ri, phase: phase })); } catch (e) {}
+}
+function loadSaved() {
+  if (PREVIEW) return null;
+  try { const v = JSON.parse(sessionStorage.getItem(SKEY)); return v && v.st && v.st.order ? v : null; } catch (e) { return null; }
+}
+let phase = "feed";
+setInterval(save, 1000);
+addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", save);
+
+/* Data out. Compact string, one block per post in feed order, joined by "_":
+   code.liked.shared.dwell_ms.first_seen_ms.like_count_shown.share_count_shown.accuracy.accuracy_ms.accuracy_position
+   Same ten fields as v7, so Survey B needs no change. In v9, liked and shared are the decision on the post's own screen
+   (0 0 = "Do nothing"), dwell_ms is the time on that screen, and first_seen_ms is when that screen opened.
+   accuracy is 1 (not at all accurate) to 4 (very accurate), -1 if not rated. */
+function result() {
+  tick();
+  const rows = st.order.map(c => [c, st.react[c].like, st.react[c].share, Math.round(st.dwell[c]), st.first[c] === undefined ? -1 : st.first[c], S.counts ? st.counts[c].like : -1, S.counts ? st.counts[c].share : -1, st.acc[c] || -1, st.accrt[c] === undefined ? -1 : st.accrt[c], st.accorder.indexOf(c) + 1 || -1].join("."));
+  return {
+    version: "mock-v9", pid: S.pid, total_ms: ms(), end_ms: st.end, rate_ms: st.rate_ms, width: innerWidth,
+    settings: { counts: S.counts, times: S.times, thumbs: S.thumbs },
+    compact: rows.join("_"),
+    order: st.order, react: st.react, counts_shown: st.counts,
+    dwell_ms: Object.fromEntries(Object.entries(st.dwell).map(([k, v]) => [k, Math.round(v)])),
+    first_seen_ms: st.first, log: st.log
+  };
+}
+document.getElementById("cont").addEventListener("click", () => { startRating(); });
+
+/* ---- v9: one post per screen. Part 1 asks for a decision on every post (Like, Share, both, or Do nothing),
+   in the same order as the feed would have been (no outlet twice in a row). Part 2 asks the accuracy
+   question for every post, in a new random order. Accuracy always comes after the decisions. ---- */
+const ACC_Q = "To the best of your knowledge, how accurate is the claim in the above post?";
+const ACC_OPTS = ["Not at all accurate", "Not very accurate", "Somewhat accurate", "Very accurate"];
+const DEC_Q = "Consider this post and decide how you would respond. You can like it, share it, or both, or do nothing.";
+const DICON = {
+  like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.3-9C1.2 8.9 3 5 6.7 5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3C21 5 22.8 8.9 21.3 12 19 16.4 12 21 12 21z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9l3-3 3 3M7 6v9a3 3 0 003 3h7M20 15l-3 3-3-3M17 18V9a3 3 0 00-3-3H7"/></svg>',
+  none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>'
+};
+let rq = [], ri = -1, rt0 = 0;
+function startRating() {
+  tick(); clearInterval(ticker); if (io) io.disconnect(); visible = {};
+  st.rate_start = ms();
+  const s2 = shuffle(st.order.slice());
+  st.accorder = s2.slice();
+  rq = st.order.map(c => "d:" + c).concat(["break"], s2.map(c => "a:" + c));
+  phase = "rating"; save();
+  document.querySelector(".app").hidden = true;
+  document.querySelector(".botbar").style.display = "none";
+  const sec = document.getElementById("rate");
+  sec.hidden = false;
+  sec.innerHTML = `<div class="rbox"><h2>Welcome to the feed</h2>
+    <p>You will see ${st.order.length} posts from a social media feed, one at a time. Consider each post and decide how you would respond. You can like it, share it, or both, or do nothing.</p>
+    <button type="button" class="cont" id="rstart">Start</button></div>`;
+  document.getElementById("rstart").addEventListener("click", nextRating);
+  window.scrollTo(0, 0); panel();
+}
+function nextRating() {
+  ri++; save();
+  const sec = document.getElementById("rate");
+  if (ri >= rq.length) { st.rate_ms = ms() - st.rate_start; finish(); return; }
+  const item = rq[ri];
+  if (item === "break") {
+    if (st.end === null) st.end = ms();
+    sec.innerHTML = `<div class="rbox"><h2>Part 1 of 2 is done.</h2>
+      <p>You will now see the same posts one more time. This time, please rate how accurate you think the claim in each post is.</p>
+      <button type="button" class="cont" id="rnext">Continue</button></div>`;
+    document.getElementById("rnext").addEventListener("click", nextRating);
+    window.scrollTo(0, 0); panel(); return;
+  }
+  const pass = item[0], c = item.slice(2), x = drawn.find(d => d.c === c);
+  const n = rq.filter(q => q[0] === pass).indexOf(item) + 1, tot = st.order.length;
+  rt0 = performance.now();
+  if (pass === "d") {
+    const shown = ms();
+    st.react[c] = { like: 0, share: 0 }; st.dwell[c] = 0;
+    let none = false;
+    sec.innerHTML = `<div class="rbox">
+      <div class="rprog">Part 1 of 2 · Post ${n} of ${tot}</div>
+      <p class="dq">${DEC_Q}</p>
+      <div class="rpost">${postHTML(x, st.pos[c], st.counts[c], false)}</div>
+      <div class="choice" role="group" aria-label="Your response">
+        <button type="button" class="cbtn like" data-a="like" aria-pressed="false">${DICON.like}Like</button>
+        <button type="button" class="cbtn share" data-a="share" aria-pressed="false">${DICON.share}Share</button>
+        <button type="button" class="cbtn none" data-a="none" aria-pressed="false">${DICON.none}Do nothing</button>
+      </div>
+      <p class="hint">Choose at least one option to continue.</p>
+      <button type="button" class="cont" id="rnext" disabled>Next</button></div>`;
+    const nxt = document.getElementById("rnext");
+    const paint = () => {
+      sec.querySelectorAll(".cbtn").forEach(btn => {
+        const a = btn.dataset.a, on = a === "none" ? none : !!st.react[c][a];
+        btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      nxt.disabled = !(none || st.react[c].like || st.react[c].share);
+    };
+    sec.querySelector(".choice").addEventListener("click", e => {
+      const btn = e.target.closest(".cbtn"); if (!btn) return;
+      const a = btn.dataset.a;
+      if (a === "none") { none = !none; if (none) { st.react[c].like = 0; st.react[c].share = 0; } }
+      else { st.react[c][a] = st.react[c][a] ? 0 : 1; if (st.react[c][a]) none = false; }
+      st.log.push([ms(), c, a, a === "none" ? (none ? 1 : 0) : st.react[c][a]]);
+      paint(); save(); panel();
+    });
+    nxt.addEventListener("click", () => {
+      if (nxt.disabled) return;
+      st.first[c] = shown; st.dwell[c] = Math.round(performance.now() - rt0);
+      save(); nextRating();
+    });
+    window.scrollTo(0, 0); panel(); return;
+  }
+  sec.innerHTML = `<div class="rbox">
+    <div class="rprog">Part 2 of 2 · Post ${n} of ${tot}</div>
+    <div class="rpost">${postHTML(x, st.pos[c], st.counts[c], false)}</div>
+    <fieldset class="rq"><legend>${ACC_Q}</legend>${ACC_OPTS.map((o, k) => `<label class="ropt"><input type="radio" name="acc" value="${k + 1}"> <span>${o}</span></label>`).join("")}</fieldset>
+    <button type="button" class="cont" id="rnext">Next</button></div>`;
+  let warned = false;
+  document.getElementById("rnext").addEventListener("click", () => {
+    const v = sec.querySelector("input[name=acc]:checked");
+    if (!v && !warned) { warned = true; sec.querySelector(".rq").insertAdjacentHTML("afterend", '<p class="rwarn" style="color:#b54708;font-size:15px;margin:6px 0 0">You have not answered this question. You can choose an answer, or click Next again to continue without answering.</p>'); return; }
+    st.acc[c] = v ? +v.value : -1; st.accrt[c] = Math.round(performance.now() - rt0);
+    save(); nextRating();
+  });
+  window.scrollTo(0, 0); panel();
+}
+function finish() {
+  const r = result();
+  if (window.parent !== window) { try { window.parent.postMessage({ type: "mockfeed-done", data: r }, "*"); } catch (e) {} }
+  if (PREVIEW) {
+    document.getElementById("rate").innerHTML = '<div class="rbox"><h2>End of the preview</h2><p>Participants are now sent back to the survey. The research team panel shows the data that would be sent.</p></div>';
+    panel(true); return;
+  }
+  let u;
+  try { u = new URL(S.ret); } catch (e) { u = null; }
+  if (!u || !/(^|\.)qualtrics\.com$/.test(u.hostname)) {
+    document.getElementById("rate").innerHTML = '<div class="rbox"><p style="color:#b00020">Something went wrong with the link back to the survey. Please return to Prolific and message the researchers.</p></div>';
+    return;
+  }
+  // pass on every parameter we were given (Prolific IDs, response ID, before/after fields), then add the feed data
+  P.forEach((v, k) => { if (!["s", "ret", "cards", "counts", "times", "thumbs"].includes(k)) u.searchParams.set(k, v); });
+  u.searchParams.set("fd", r.compact);
+  u.searchParams.set("fdt", r.total_ms);
+  u.searchParams.set("fde", r.end_ms === null ? "" : r.end_ms);
+  u.searchParams.set("fdw", r.width);
+  u.searchParams.set("fdr", st.reloads || 0);
+  try { sessionStorage.removeItem(SKEY); } catch (e) {}
+  phase = "done";
+  try { sessionStorage.setItem(SKEY + "_done", u.toString()); } catch (e) {}
+  u.searchParams.set("fdv", r.version + (S.counts ? "c" : "") + (S.times ? "t" : "") + (S.thumbs ? "b" : ""));
+  st.order.forEach(c => u.searchParams.set("sel_" + c, "1"));
+  document.getElementById("rate").innerHTML = '<div class="rbox"><p>Taking you back to the survey…</p></div>';
+  location.href = u.toString();
+}
+
+/* ---- research-team panel, preview only ---- */
+function panel(open) {
+  if (!PREVIEW) return;
+  const rt = document.getElementById("rt");
+  if (!rt.dataset.ready) {
+    rt.hidden = false; rt.dataset.ready = "1";
+    rt.innerHTML = `<div class="rtp" id="rtp" hidden></div><button type="button" id="rtb">Research team</button>`;
+    document.getElementById("rtb").addEventListener("click", () => { const p = document.getElementById("rtp"); p.hidden = !p.hidden; panel(); });
+  }
+  const p = document.getElementById("rtp");
+  if (open) p.hidden = false;
+  if (p.hidden) return;
+  const r = result();
+  const rows = st.order.map((c, i) => `<tr><td class="n">${i + 1}</td><td>${esc(c)}</td><td>${r.react[c].like ? "yes" : ""}</td><td>${r.react[c].share ? "yes" : ""}</td><td class="n">${(r.dwell_ms[c] / 1000).toFixed(1)}</td><td class="n">${st.acc[c] || ""}</td></tr>`).join("");
+  p.innerHTML = `<h4>Preview for the research team</h4>
+    <div class="warn">PARTICIPANTS DO NOT SEE THIS PANEL. THIS PREVIEW DRAWS 4 RANDOM CARDS PER CELL. THE TRUMP CAP IN FALSE PRO-DEM IS APPLIED IN QUALTRICS, NOT HERE. ENGAGEMENT COUNTS ARE RANDOM NUMBERS.</div>
+    <label><input type="checkbox" id="o_counts" ${S.counts ? "checked" : ""}> Show counts (replies, shares, likes, views)</label>
+    <label><input type="checkbox" id="o_times" ${S.times ? "checked" : ""}> Show time labels</label>
+    <label><input type="checkbox" id="o_thumbs" ${S.thumbs ? "checked" : ""}> Coloured banner in link card</label>
+    <button type="button" class="b" id="o_new">New draw</button>
+    <div style="margin-top:8px">Time on page ${(r.total_ms / 1000).toFixed(0)} s · end of feed ${r.end_ms === null ? "not reached" : "reached at " + (r.end_ms / 1000).toFixed(0) + " s"} · ${r.log.length} clicks</div>
+    <table><tr><th>#</th><th>Card</th><th>Like</th><th>Share</th><th>Decide (s)</th><th>Acc.</th></tr>${rows}</table>
+    <div style="margin-top:8px;word-break:break-all;color:#555">Sent to Qualtrics as fd = ${esc(r.compact.slice(0, 160))}…</div>`;
+  ["counts", "times", "thumbs"].forEach(k => document.getElementById("o_" + k).addEventListener("change", e => { S[k] = e.target.checked; build(drawn); startRating(); }));
+  document.getElementById("o_new").addEventListener("click", () => { drawn = order(drawPreview()); build(drawn); startRating(); });
+}
+setInterval(() => panel(), 2000);
+
+/* ---- start ---- */
+let drawn;
+if (PREVIEW) {
+  drawn = order(drawPreview());
+} else if (P.get("s")) {
+  // s is a string of 0s and 1s, one per card in CARDS order, piped from Qualtrics (sel_ fields)
+  const bits = P.get("s");
+  drawn = order(CARDS.filter((x, i) => bits[i] === "1"));
+} else {
+  const want = new Set(P.get("cards").split(/[,_.\s]+/).filter(Boolean));
+  drawn = order(CARDS.filter(x => want.has(x.c)));
+}
+let doneUrl = null;
+if (!PREVIEW) { try { doneUrl = sessionStorage.getItem(SKEY + "_done"); } catch (e) {} }
+const saved = doneUrl ? null : loadSaved();
+if (doneUrl) {
+  phase = "done";
+  document.querySelector(".app").hidden = true;
+  document.querySelector(".botbar").style.display = "none";
+  const sec = document.getElementById("rate"); sec.hidden = false;
+  sec.innerHTML = '<div class="rbox"><h2>You have already finished this part.</h2><p>Your answers are saved. Please go back to the survey to continue.</p><button type="button" class="cont" id="rback">Back to the survey</button></div>';
+  document.getElementById("rback").addEventListener("click", () => { location.href = doneUrl; });
+} else if (saved) {
+  saved.st.reloads = (saved.st.reloads || 0) + 1;
+  drawn = saved.st.order.map(c => CARDS.find(x => x.c === c)).filter(Boolean);
+  build(drawn, saved);
+  if (saved.phase === "rating") {
+    clearInterval(ticker); if (io) io.disconnect();
+    phase = "rating"; rq = saved.rq; ri = saved.ri;
+    document.querySelector(".app").hidden = true;
+    document.querySelector(".botbar").style.display = "none";
+    document.getElementById("rate").hidden = false;
+    if (ri < 0) { ri = -1; nextRating(); } else { ri = ri - 1; nextRating(); }
+  }
+  save();
+} else {
+  build(drawn);
+  startRating();
+}
+}
+</script>
+</body>
+</html>
