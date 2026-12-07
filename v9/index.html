@@ -111,6 +111,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .cbtn.on.share{border-color:var(--share);background:#effbf6;color:var(--share)}
 .cbtn.on.none{border-color:var(--mute);background:#f2f4f5}
 .hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .ropt{justify-content:center;font-weight:600;min-height:52px}
 .rate .cont[disabled]{opacity:.45;cursor:default}
 /* research-team panel (preview only) */
 .rt{position:fixed;right:14px;bottom:14px;z-index:10;font:13px/1.45 system-ui,sans-serif}
@@ -341,10 +343,10 @@ document.addEventListener("visibilitychange", save);
    code.liked.shared.dwell_ms.first_seen_ms.like_count_shown.share_count_shown.accuracy.accuracy_ms.accuracy_position
    Same ten fields as v7, so Survey B needs no change. In v9, liked and shared are the decision on the post's own screen
    (0 0 = "Do nothing"), dwell_ms is the time on that screen, and first_seen_ms is when that screen opened.
-   accuracy is 1 (not at all accurate) to 4 (very accurate), -1 if not rated. */
+   accuracy is the true/false judgement in part 2, 1 = judged true, 0 = judged false, -1 if skipped. */
 function result() {
   tick();
-  const rows = st.order.map(c => [c, st.react[c].like, st.react[c].share, Math.round(st.dwell[c]), st.first[c] === undefined ? -1 : st.first[c], S.counts ? st.counts[c].like : -1, S.counts ? st.counts[c].share : -1, st.acc[c] || -1, st.accrt[c] === undefined ? -1 : st.accrt[c], st.accorder.indexOf(c) + 1 || -1].join("."));
+  const rows = st.order.map(c => [c, st.react[c].like, st.react[c].share, Math.round(st.dwell[c]), st.first[c] === undefined ? -1 : st.first[c], S.counts ? st.counts[c].like : -1, S.counts ? st.counts[c].share : -1, st.acc[c] === undefined ? -1 : st.acc[c], st.accrt[c] === undefined ? -1 : st.accrt[c], st.accorder.indexOf(c) + 1 || -1].join("."));
   return {
     version: "mock-v9", pid: S.pid, total_ms: ms(), end_ms: st.end, rate_ms: st.rate_ms, width: innerWidth,
     settings: { counts: S.counts, times: S.times, thumbs: S.thumbs },
@@ -359,8 +361,8 @@ document.getElementById("cont").addEventListener("click", () => { startRating();
 /* ---- v9: one post per screen. Part 1 asks for a decision on every post (Like, Share, both, or Do nothing),
    in the same order as the feed would have been (no outlet twice in a row). Part 2 asks the accuracy
    question for every post, in a new random order. Accuracy always comes after the decisions. ---- */
-const ACC_Q = "To the best of your knowledge, how accurate is the claim in the above post?";
-const ACC_OPTS = ["Not at all accurate", "Not very accurate", "Somewhat accurate", "Very accurate"];
+const ACC_Q = "To the best of your knowledge, is the claim in the above post true or false?";
+const ACC_OPTS = [["True", 1], ["False", 0]];   // stored as 1 = judged true, 0 = judged false
 const DEC_Q = "Consider this post and decide how you would respond. You can like it, share it, or both, or do nothing.";
 const DICON = {
   like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.3-9C1.2 8.9 3 5 6.7 5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3C21 5 22.8 8.9 21.3 12 19 16.4 12 21 12 21z"/></svg>',
@@ -393,7 +395,7 @@ function nextRating() {
   if (item === "break") {
     if (st.end === null) st.end = ms();
     sec.innerHTML = `<div class="rbox"><h2>Part 1 of 2 is done.</h2>
-      <p>You will now see the same posts one more time. This time, please rate how accurate you think the claim in each post is.</p>
+      <p>You will now see the same posts one more time. This time, please say whether you think the claim in each post is true or false.</p>
       <button type="button" class="cont" id="rnext">Continue</button></div>`;
     document.getElementById("rnext").addEventListener("click", nextRating);
     window.scrollTo(0, 0); panel(); return;
@@ -442,7 +444,7 @@ function nextRating() {
   sec.innerHTML = `<div class="rbox">
     <div class="rprog">Part 2 of 2 · Post ${n} of ${tot}</div>
     <div class="rpost">${postHTML(x, st.pos[c], st.counts[c], false)}</div>
-    <fieldset class="rq"><legend>${ACC_Q}</legend>${ACC_OPTS.map((o, k) => `<label class="ropt"><input type="radio" name="acc" value="${k + 1}"> <span>${o}</span></label>`).join("")}</fieldset>
+    <fieldset class="rq"><legend>${ACC_Q}</legend><div class="tf">${ACC_OPTS.map(([o, v]) => `<label class="ropt"><input type="radio" name="acc" value="${v}"> <span>${o}</span></label>`).join("")}</div></fieldset>
     <button type="button" class="cont" id="rnext">Next</button></div>`;
   let warned = false;
   document.getElementById("rnext").addEventListener("click", () => {
@@ -495,7 +497,7 @@ function panel(open) {
   if (open) p.hidden = false;
   if (p.hidden) return;
   const r = result();
-  const rows = st.order.map((c, i) => `<tr><td class="n">${i + 1}</td><td>${esc(c)}</td><td>${r.react[c].like ? "yes" : ""}</td><td>${r.react[c].share ? "yes" : ""}</td><td class="n">${(r.dwell_ms[c] / 1000).toFixed(1)}</td><td class="n">${st.acc[c] || ""}</td></tr>`).join("");
+  const rows = st.order.map((c, i) => `<tr><td class="n">${i + 1}</td><td>${esc(c)}</td><td>${r.react[c].like ? "yes" : ""}</td><td>${r.react[c].share ? "yes" : ""}</td><td class="n">${(r.dwell_ms[c] / 1000).toFixed(1)}</td><td class="n">${st.acc[c] === 1 ? "true" : st.acc[c] === 0 ? "false" : ""}</td></tr>`).join("");
   p.innerHTML = `<h4>Preview for the research team</h4>
     <div class="warn">PARTICIPANTS DO NOT SEE THIS PANEL. THIS PREVIEW DRAWS 4 RANDOM CARDS PER CELL. THE TRUMP CAP IN FALSE PRO-DEM IS APPLIED IN QUALTRICS, NOT HERE. ENGAGEMENT COUNTS ARE RANDOM NUMBERS.</div>
     <label><input type="checkbox" id="o_counts" ${S.counts ? "checked" : ""}> Show counts (replies, shares, likes, views)</label>
@@ -503,7 +505,7 @@ function panel(open) {
     <label><input type="checkbox" id="o_thumbs" ${S.thumbs ? "checked" : ""}> Coloured banner in link card</label>
     <button type="button" class="b" id="o_new">New draw</button>
     <div style="margin-top:8px">Time on page ${(r.total_ms / 1000).toFixed(0)} s · end of feed ${r.end_ms === null ? "not reached" : "reached at " + (r.end_ms / 1000).toFixed(0) + " s"} · ${r.log.length} clicks</div>
-    <table><tr><th>#</th><th>Card</th><th>Like</th><th>Share</th><th>Decide (s)</th><th>Acc.</th></tr>${rows}</table>
+    <table><tr><th>#</th><th>Card</th><th>Like</th><th>Share</th><th>Decide (s)</th><th>Judged</th></tr>${rows}</table>
     <div style="margin-top:8px;word-break:break-all;color:#555">Sent to Qualtrics as fd = ${esc(r.compact.slice(0, 160))}…</div>`;
   ["counts", "times", "thumbs"].forEach(k => document.getElementById("o_" + k).addEventListener("change", e => { S[k] = e.target.checked; build(drawn); startRating(); }));
   document.getElementById("o_new").addEventListener("click", () => { drawn = order(drawPreview()); build(drawn); startRating(); });
